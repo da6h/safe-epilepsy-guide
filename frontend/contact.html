@@ -120,7 +120,7 @@
           <div class="section-label">راسلنا</div>
           <h2 class="section-title">كيف يمكننا مساعدتك؟</h2>
 
-          <form id="contactForm" action="https://formspree.io/f/mvzwqgno" method="POST" novalidate>
+          <form id="contactForm" action="https://safe-epilepsy-backend.onrender.com/contact" method="POST" novalidate>
 
               <!-- نوع الرسالة -->
               <div class="form-group">
@@ -263,10 +263,17 @@
       errorMsg.style.display = 'none';
 
       try {
+        var formData = {
+          'الاسم': name,
+          'البريد_الإلكتروني': email,
+          'الرسالة': message,
+          'نوع_الرسالة': document.getElementById('msgType').value,
+          'الصفة': document.getElementById('userRole').value
+        };
         var res = await fetch(this.action, {
           method: 'POST',
-          body: new FormData(this),
-          headers: { 'Accept': 'application/json' }
+          body: JSON.stringify(formData),
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
         });
         if (res.ok) {
           successMsg.style.display = 'flex';
