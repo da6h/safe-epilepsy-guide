@@ -120,7 +120,14 @@
           <div class="section-label">راسلنا</div>
           <h2 class="section-title">كيف يمكننا مساعدتك؟</h2>
 
-          <form id="contactForm" action="https://safe-epilepsy-backend.onrender.com/contact" method="POST" novalidate>
+          <form id="contactForm" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+
+              <input type="hidden" name="form-name" value="contact">
+
+              <!-- حقل فخ للبوتات (مخفي عن البشر) -->
+              <div style="position:absolute;left:-9999px;" aria-hidden="true">
+                <label>لا تعبئ هذا الحقل إن كنت إنسان<input type="text" name="bot-field" id="botField" tabindex="-1" autocomplete="off"></label>
+              </div>
 
               <!-- نوع الرسالة -->
               <div class="form-group">
@@ -264,16 +271,21 @@
 
       try {
         var formData = {
+          'form-name': 'contact',
+          'bot-field': document.getElementById('botField').value,
           'الاسم': name,
           'البريد_الإلكتروني': email,
           'الرسالة': message,
           'نوع_الرسالة': document.getElementById('msgType').value,
           'الصفة': document.getElementById('userRole').value
         };
-        var res = await fetch(this.action, {
+        var encoded = Object.keys(formData).map(function (key) {
+          return encodeURIComponent(key) + '=' + encodeURIComponent(formData[key]);
+        }).join('&');
+        var res = await fetch('/', {
           method: 'POST',
-          body: JSON.stringify(formData),
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: encoded
         });
         if (res.ok) {
           successMsg.style.display = 'flex';
